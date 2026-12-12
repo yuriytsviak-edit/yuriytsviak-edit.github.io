@@ -54,7 +54,23 @@ nav .links{font-size:13px}
 .phone.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Unbounded,sans-serif;font-size:11px;letter-spacing:.14em;color:var(--mut);background:linear-gradient(160deg,#121a36,#0a0d1a)}
 .phone.empty:before{content:"▶";font-size:24px;color:var(--blue);margin-bottom:8px}
 .dock-hint{margin-top:16px;font-family:Unbounded,sans-serif;font-weight:300;font-size:11px;letter-spacing:.14em;color:var(--mut);text-transform:uppercase}
-@media(max-width:700px){.dock{height:300px;gap:10px}}
+@media(max-width:700px){.dock{height:auto;gap:10px;margin-top:48px}}
+/* телефони/тач: без док-ефекту, рілси завжди влазять в екран */
+@media(hover:none),(max-width:700px){
+  .phone{width:27vw!important;max-width:210px}
+  .phone:nth-child(2){width:31vw!important;max-width:240px}
+  .dock.locked .phone:not(.sel){opacity:1;filter:none}
+  .mix.multi{aspect-ratio:auto}
+  .mix.multi .vid{aspect-ratio:9/16;height:auto;flex:1 1 0!important;border-width:4px;border-radius:18px}
+  .mix .vid.w video{transform:none!important}
+  nav .links{display:none}
+}
+/* відео на весь екран по тапу (як у vdostal) */
+.lb{position:fixed;inset:0;z-index:200;background:rgba(3,5,10,.86);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s}
+.lb.on{opacity:1;pointer-events:auto}
+.lb video{max-width:94vw;max-height:84vh;border-radius:20px;background:#000;transform:scale(.92);transition:transform .35s cubic-bezier(.2,.7,.2,1);box-shadow:0 30px 90px rgba(0,0,0,.7)}
+.lb.on video{transform:none}
+.lb .x{position:absolute;top:max(18px,env(safe-area-inset-top));right:18px;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:22px;border:0;cursor:pointer}
 
 .sep{height:1px;margin-top:40px;background:linear-gradient(90deg,transparent,var(--blue) 50%,transparent);opacity:.6}
 /* services line */
@@ -166,7 +182,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
     <p>Reels, YouTube, ad creatives and VSLs. Not just views, but people in your DMs asking how to work with you.</p>
     <div class="ctas"><a href="#work" class="btn ghost">Watch my work ↓</a><a href="#contact" class="btn pri">Let's talk</a></div>
     <div class="dock" id="dock"></div>
-    <div class="dock-hint">hover to look · click for sound</div>
+    <div class="dock-hint" id="hint">hover to look · click for sound</div>
   </div>
 </header>
 <div class="wrap"><div class="sep"></div></div>
@@ -193,7 +209,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
   <div class="wrap">
     <div class="head">
       <h2>Work</h2>
-      <p>Hover to preview, click for sound.</p>
+      <p id="whint">Hover to preview, click for sound.</p>
     </div>
     <div class="wsub"><div class="wh"><h3>Reels</h3><p>Short videos for Instagram and TikTok.</p></div><div class="mix" data-k="reels"></div></div>
     <div class="wsub"><div class="wh"><h3>YouTube</h3><p>Long videos from raw footage.</p></div><div class="mix" data-k="youtube"></div></div>
@@ -340,6 +356,21 @@ const auto=['section .head','.wsub','.svc>div','.how>img','.step','.why details'
 document.querySelectorAll(auto.join(',')).forEach(el=>{if(el.classList.contains('reveal'))return;el.classList.add('reveal');
   const sib=[...el.parentNode.children].filter(x=>x.matches(auto.join(',')));const i=sib.indexOf(el);if(i>0)el.style.transitionDelay=Math.min(i,5)*.1+'s';});
 document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+/* ТАЧ (телефон): тап по будь-якому відео відкриває його на весь екран зі звуком */
+const TOUCH=matchMedia('(hover: none)').matches||innerWidth<700;
+if(TOUCH){
+  document.getElementById('hint').textContent='tap to watch';
+  document.getElementById('whint').textContent='Tap any video to watch.';
+  const lb=document.createElement('div');lb.className='lb';lb.innerHTML='<video playsinline controls></video><button class="x" aria-label="Close">✕</button>';document.body.appendChild(lb);
+  const lv=lb.querySelector('video');
+  const close=()=>{lb.classList.remove('on');lv.pause();setTimeout(()=>{if(!lb.classList.contains('on'))lv.removeAttribute('src');},300);};
+  lb.addEventListener('click',e=>{if(e.target!==lv)close();});
+  document.addEventListener('click',e=>{const t=e.target.closest('.phone,.mix .vid');if(!t)return;const v=t.querySelector('video');if(!v)return;
+    e.stopPropagation();e.preventDefault();
+    document.querySelectorAll('video').forEach(x=>{if(x!==lv)x.muted=true;});
+    lv.src=v.currentSrc||v.src;lv.currentTime=0;lb.classList.add('on');lv.muted=false;lv.play().catch(()=>{});},true);
+  addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+}
 </script>
 </body>
 </html>
