@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yurii — Video Editor</title>
+<meta name="description" content="Reels, YouTube, ad creatives and VSLs that make people message you.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&family=Unbounded:wght@300&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#05070d;--card:#0c1020;--line:#1b2140;--blue:#4c9bff;--blue2:#1f5fff;--txt:#eef1f8;--mut:#8b93ad}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--txt);font-family:Inter,-apple-system,system-ui,sans-serif;line-height:1.5;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.mono{font-family:Unbounded,sans-serif;font-weight:300;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
+h1,h2,h3{font-weight:900;letter-spacing:-.03em;line-height:1.02}
+h2{font-size:clamp(38px,6vw,72px)}
+.blue{color:var(--blue)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:16px 26px;border-radius:999px;font-family:Unbounded,sans-serif;font-size:13px;letter-spacing:.08em;text-transform:uppercase;transition:.2s}
+.btn.pri{background:var(--blue2);color:#fff}.btn.pri:hover{background:var(--blue)}
+.btn.ghost{border:1px solid var(--line)}.btn.ghost:hover{border-color:var(--txt)}
+section{padding:120px 0}
+
+nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:50;width:min(1180px,calc(100% - 28px));display:flex;align-items:center;justify-content:space-between;padding:10px 10px 10px 24px;border:1px solid var(--line);border-radius:999px;background:rgba(5,7,13,.72);backdrop-filter:blur(14px)}
+nav{transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+nav.hide{transform:translate(-50%,-140%)}
+nav .logo{font-weight:900}nav .logo span{color:var(--blue)}
+nav .links{display:flex;gap:28px;font-size:14px;color:var(--mut)}nav .links a:hover{color:var(--txt)}
+nav .btn{padding:12px 20px}
+nav,nav .logo,nav .links{font-family:Unbounded,sans-serif;font-weight:300}
+.btn,.tabs button{font-family:Unbounded,sans-serif!important;font-weight:300;letter-spacing:.04em;font-size:12px}
+nav .links{font-size:13px}
+@media(max-width:760px){nav .links{display:none}}
+
+/* HERO: centered text + row of reels */
+.hero{padding:170px 0 80px;text-align:center;background:radial-gradient(800px 500px at 50% 0%,rgba(31,95,255,.28),transparent 65%)}
+.hero h1{font-size:clamp(44px,7.2vw,96px);max-width:1000px;margin:22px auto 24px}
+.hero h1 em{font-style:normal;color:var(--blue)}
+.hero p{font-size:19px;color:#c4cbe0;max-width:620px;margin:0 auto 34px}
+.hero .ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.dock{display:flex;justify-content:center;align-items:flex-end;gap:18px;margin-top:70px;height:600px}
+.dock.locked .phone:not(.sel){opacity:.45;filter:saturate(.6)}
+.dock .phone{transition:border-color .2s,opacity .4s,filter .4s}
+.phone{flex:0 0 auto;width:var(--w,210px);aspect-ratio:9/16;border-radius:26px;overflow:hidden;border:6px solid #151a2e;background:var(--card);position:relative;box-shadow:0 24px 60px rgba(0,0,0,.6);transition:border-color .2s;will-change:width;cursor:pointer}
+.phone:nth-child(1){transform:rotate(-6deg) translateY(20px)}
+.phone:nth-child(2){z-index:2}
+.phone:nth-child(3){transform:rotate(6deg) translateY(20px)}
+.phone.sel{border-color:var(--blue)}
+.phone video{width:100%;height:100%;object-fit:cover;display:block}
+.phone .snd{position:absolute;right:8px;top:8px;font-family:Unbounded,sans-serif;font-size:10px;background:rgba(0,0,0,.6);padding:4px 7px;border-radius:6px;opacity:0;transition:.2s}
+.phone.sel .snd{opacity:1}
+.phone.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Unbounded,sans-serif;font-size:11px;letter-spacing:.14em;color:var(--mut);background:linear-gradient(160deg,#121a36,#0a0d1a)}
+.phone.empty:before{content:"▶";font-size:24px;color:var(--blue);margin-bottom:8px}
+.dock-hint{margin-top:16px;font-family:Unbounded,sans-serif;font-weight:300;font-size:11px;letter-spacing:.14em;color:var(--mut);text-transform:uppercase}
+@media(max-width:700px){.dock{height:300px;gap:10px}}
+
+.sep{height:1px;margin-top:40px;background:linear-gradient(90deg,transparent,var(--blue) 50%,transparent);opacity:.6}
+/* services line */
+.line{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:60px}
+.line span{border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:14px;color:#c4cbe0}
+
+/* about */
+.about{display:grid;grid-template-columns:.9fr 1.1fr;gap:60px;align-items:center}
+.about img{width:100%;border-radius:24px;aspect-ratio:4/5;object-fit:cover}
+.about p{color:#c4cbe0;font-size:18px;margin-top:22px}
+.about .facts{display:flex;gap:36px;margin-top:34px;flex-wrap:wrap}
+.about .facts b{display:block;font-size:40px;font-weight:900}
+.about .facts small{color:var(--mut)}
+@media(max-width:860px){.about{grid-template-columns:1fr}}
+
+/* work */
+.head{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap}
+.head p{color:var(--mut);max-width:380px}
+.tabs{display:flex;gap:8px;margin:40px 0 24px;flex-wrap:wrap}
+.tabs button{background:none;border:1px solid var(--line);color:var(--mut);padding:10px 18px;border-radius:999px;font-family:Unbounded,sans-serif;font-size:12px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.tabs button.on{background:var(--txt);color:#000;border-color:var(--txt)}
+.reels{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.wide{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.wsub{padding:50px 0;border-top:1px solid var(--line)}
+.wsub:first-of-type{margin-top:40px}
+.wh{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:26px;flex-wrap:wrap}
+.wh h3{font-size:clamp(34px,4.5vw,56px)}
+.wh p{color:var(--mut)}
+.mix{display:flex;gap:14px}
+.mix .vid{flex:var(--g,1) 1 0;min-width:0;aspect-ratio:9/16}
+.mix.multi{aspect-ratio:27/16.4}
+.mix.multi .vid{aspect-ratio:auto;height:100%;border:6px solid #151a2e;border-radius:26px;box-shadow:0 24px 60px rgba(0,0,0,.6);transition:border-color .2s}
+.mix.multi .vid.sel{border-color:var(--blue)}
+.mix .vid.w{flex:1 1 100%;aspect-ratio:16/9}
+.mix .vid.w video{transform:scale(var(--z,1));transform-origin:center}
+.vid{position:relative;border-radius:18px;overflow:hidden;background:var(--card);border:1px solid var(--line);cursor:pointer}
+.reels .vid{aspect-ratio:9/16}.wide .vid{aspect-ratio:16/9}
+.vid video{width:100%;height:100%;object-fit:cover;display:block}
+.vid .tag{position:absolute;left:12px;bottom:12px;font-family:Unbounded,sans-serif;font-size:11px;letter-spacing:.1em;text-transform:uppercase;background:rgba(0,0,0,.6);padding:6px 10px;border-radius:8px}
+.vid.empty{display:flex;align-items:center;justify-content:center;color:var(--mut);font-family:Unbounded,sans-serif;font-size:12px;border-style:dashed}
+@media(max-width:860px){.reels{grid-template-columns:1fr 1fr}.wide{grid-template-columns:1fr}.mix{gap:8px}}
+
+/* proof rows */
+.proof{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;padding:50px 0;border-top:1px solid var(--line)}
+.proof:last-of-type{border-bottom:1px solid var(--line)}
+.proof b{font-size:clamp(64px,10vw,130px);font-weight:900;line-height:.9;color:var(--blue);display:block;letter-spacing:-.04em}
+.proof h3{font-size:28px;margin:14px 0 8px}
+.proof p{color:var(--mut)}
+.proof .shot img{width:100%;display:block;border-radius:30px;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.proof .shot:hover img{transform:scale(1.04)}
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.reveal.up{transform:translateY(-40px)}
+.reveal.in{opacity:1;transform:none}
+.proof .reveal:nth-child(2){transition-delay:.15s}
+.note{color:var(--mut);font-size:14px;margin-top:18px}
+@media(max-width:860px){.proof{grid-template-columns:1fr}}
+
+/* services cards */
+.svc{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:50px}
+.svc>div{border:1px solid var(--line);background:var(--card);border-radius:22px;padding:30px;display:flex;gap:22px}
+.svc .n{font-family:Unbounded,sans-serif;font-weight:300;color:var(--blue);font-size:26px;line-height:1;padding-top:2px}
+.svc h3{font-size:28px;margin-bottom:8px}
+.svc p{color:var(--mut)}
+@media(max-width:760px){.svc{grid-template-columns:1fr}}
+
+/* how: vertical timeline */
+.how{display:grid;grid-template-columns:.9fr 1.1fr;gap:60px}
+.how img{width:100%;border-radius:24px;position:sticky;top:110px}
+.step{display:flex;gap:24px;padding:28px 0;border-bottom:1px solid var(--line)}
+.step b{font-family:Unbounded,sans-serif;font-weight:300;color:var(--blue);font-size:26px;line-height:1;padding-top:2px}
+.step h3{font-size:26px;margin-bottom:6px}
+.step p{color:var(--mut)}
+@media(max-width:860px){.how{grid-template-columns:1fr}.how img{position:static}}
+
+/* faq-like why */
+.why{margin-top:40px}
+.why details{border-top:1px solid var(--line);padding:24px 0}
+.why details:last-child{border-bottom:1px solid var(--line)}
+.why summary{font-size:24px;font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between}
+.why summary::after{content:"+";color:var(--blue)}
+.why details[open] summary::after{content:"–"}
+.why details p{color:var(--mut);margin-top:12px;max-width:700px}
+
+.cta{text-align:center;background:radial-gradient(700px 400px at 50% 100%,rgba(31,95,255,.4),transparent 70%)}
+.cta h2{font-size:clamp(40px,6.5vw,84px);margin:20px auto 24px;max-width:900px}
+.cta p{color:#c4cbe0;font-size:19px;margin-bottom:34px}
+.socials{display:flex;justify-content:center;gap:16px;margin-top:34px}
+.socials a{width:58px;height:58px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;transition:.25s}
+.socials a:hover{background:var(--blue2);border-color:var(--blue2);transform:translateY(-3px)}
+.socials svg{width:24px;height:24px;fill:var(--txt)}
+.mail{display:inline-block;margin-top:20px;color:var(--mut);font-size:15px;transition:.2s}
+.mail:hover{color:var(--txt)}
+footer{border-top:1px solid var(--line);padding:30px 0;color:var(--mut);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#top" class="logo">YURII<span>.</span></a>
+  <div class="links"><a href="#results">Results</a><a href="#work">Work</a><a href="#services">Services</a><a href="#how">Process</a></div>
+  <a href="#contact" class="btn pri">Let's talk</a>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="mono">Yurii · Video editor</div>
+    <h1>Videos that get you <em>results</em></h1>
+    <p>Reels, YouTube, ad creatives and VSLs. Not just views, but people in your DMs asking how to work with you.</p>
+    <div class="ctas"><a href="#work" class="btn ghost">Watch my work ↓</a><a href="#contact" class="btn pri">Let's talk</a></div>
+    <div class="dock" id="dock"></div>
+    <div class="dock-hint">hover to look · click for sound</div>
+  </div>
+</header>
+<div class="wrap"><div class="sep"></div></div>
+
+<section id="results" style="padding-top:60px">
+  <div class="wrap">
+    <div class="head" style="margin-bottom:40px">
+      <h2>Results from<br>my <span class="blue">creatives</span></h2>
+      <p>Funnels in Siggy's team. I did the ad creatives and VSLs.</p>
+    </div>
+    <div class="proof">
+      <div class="reveal"><b data-to="87" data-dec="0">$0K</b><h3>in one month</h3><p>+152% compared to the month before. The client posted it in the team chat.</p></div>
+      <div class="shot reveal"><img src="img/proof-87k.jpg" alt="$87K month"></div>
+    </div>
+    <div class="proof">
+      <div class="reveal"><b data-to="9.5" data-dec="1">$0K</b><h3>one sale</h3><p>Came in a week after the funnel went live.</p></div>
+      <div class="shot reveal"><img src="img/proof-9k.jpg" alt="$9.5K sale"></div>
+    </div>
+    <p class="note">Names hidden. This is the clients' revenue, not mine.</p>
+  </div>
+</section>
+
+<section id="work">
+  <div class="wrap">
+    <div class="head">
+      <h2>Work</h2>
+      <p>Hover to preview, click for sound.</p>
+    </div>
+    <div class="wsub"><div class="wh"><h3>Reels</h3><p>Short videos for Instagram and TikTok.</p></div><div class="mix" data-k="reels"></div></div>
+    <div class="wsub"><div class="wh"><h3>YouTube</h3><p>Long videos from raw footage.</p></div><div class="mix" data-k="youtube"></div></div>
+    <div class="wsub"><div class="wh"><h3>VSL</h3><p>Sales videos for funnels.</p></div><div class="mix" data-k="vsl"></div></div>
+    <div class="wsub"><div class="wh"><h3>Intro</h3><p>Videos that introduce you and what you do.</p></div><div class="mix" data-k="intro"></div></div>
+  </div>
+</section>
+
+<section id="services">
+  <div class="wrap">
+    <div class="head"><h2>What I can do<br>for you</h2><p>One video or your whole month of content.</p></div>
+    <div class="svc">
+      <div><span class="n">01</span><div><h3>Reels</h3><p>Talking head, podcast clips, captions, b-roll. Short and easy to watch till the end.</p></div></div>
+      <div><span class="n">02</span><div><h3>YouTube</h3><p>Long videos from your raw footage or podcast, plus a thumbnail.</p></div></div>
+      <div><span class="n">03</span><div><h3>Ad creatives</h3><p>Meta ads built to stop the scroll and get the click.</p></div></div>
+      <div><span class="n">04</span><div><h3>VSL</h3><p>Not the fanciest, but people watch them till the end.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap how">
+    <img src="img/IMG_2246.jpg" alt="Editing setup">
+    <div>
+      <div class="mono">Process</div>
+      <h2>You film,<br>I do the rest</h2>
+      <div class="step"><b>01</b><div><h3>You send the raw files</h3><p>Film once a week, drop everything in one folder. That's your part.</p></div></div>
+      <div class="step"><b>02</b><div><h3>I edit</h3><p>Hook, captions, b-roll, sound. Usually ready in 48 hours.</p></div></div>
+      <div class="step"><b>03</b><div><h3>Every reel asks for something</h3><p>A comment keyword at the end, so people who liked it end up in your DMs.</p></div></div>
+      <div class="step"><b>04</b><div><h3>Once a month we look back</h3><p>Which videos brought conversations, and what to film next.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="head"><h2>Why work with me</h2></div>
+    <div class="why">
+      <details open><summary>I've seen what sells</summary><p>In Siggy's team I edited ads and VSLs for funnels doing real numbers. I know what makes people stay and what makes them click.</p></details>
+      <details><summary>I think about the result, not just the edit</summary><p>Before I start, I ask what this video should get you. A DM, a call, a sale. Then I edit for that.</p></details>
+      <details><summary>You don't have to babysit me</summary><p>Clear deadlines, I ask questions early, and you won't be chasing me for files.</p></details>
+      <details><summary>Free first video</summary><p>Send me one raw video. If you don't like what I do with it, you don't pay anything.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="cta" id="contact">
+  <div class="wrap">
+    <div class="mono">Let's talk</div>
+    <h2>Send me one of your videos</h2>
+    <p>DM me "EDIT" on Instagram and I'll tell you what I'd change.</p>
+    <a class="btn pri" href="https://ig.me/m/yurii.tsviak" target="_blank" rel="noopener">Message me on Instagram ↗</a>
+    <div class="socials">
+      <a href="https://wa.me/48575453152" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.1 5.1 0 0 0 1.1 2.7 11.7 11.7 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.2z"/></svg></a>
+      <a href="https://instagram.com/yurii.tsviak" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 8.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4zM17.3 5.5a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM21.9 7.6c-.1-1.6-.4-3-1.6-4.2-1.2-1.2-2.6-1.5-4.2-1.6C14.6 1.7 9.4 1.7 7.9 1.8c-1.6.1-3 .4-4.2 1.6C2.5 4.6 2.2 6 2.1 7.6 2 9.1 2 14.9 2.1 16.4c.1 1.6.4 3 1.6 4.2 1.2 1.2 2.6 1.5 4.2 1.6 1.5.1 6.7.1 8.2 0 1.6-.1 3-.4 4.2-1.6 1.2-1.2 1.5-2.6 1.6-4.2.1-1.5.1-7.3 0-8.8zm-2.1 10.4a3.3 3.3 0 0 1-1.9 1.9c-1.3.5-4.4.4-5.9.4s-4.6.1-5.9-.4A3.3 3.3 0 0 1 4.2 18c-.5-1.3-.4-4.4-.4-5.9s-.1-4.6.4-5.9A3.3 3.3 0 0 1 6.1 4.3c1.3-.5 4.4-.4 5.9-.4s4.6-.1 5.9.4a3.3 3.3 0 0 1 1.9 1.9c.5 1.3.4 4.4.4 5.9s.1 4.6-.4 5.9z"/></svg></a>
+    </div>
+    <a class="mail" href="mailto:ura.cviak@gmail.com">ura.cviak@gmail.com</a>
+  </div>
+</section>
+
+<footer><div class="wrap"><span>© 2026 Yurii · Video editor</span><a href="https://instagram.com/yurii.tsviak" target="_blank" rel="noopener">@yurii.tsviak</a></div></footer>
+
+<script>
+/* ==== ТВОЇ ВІДЕО: кидай файли в папку videos/ і пиши назву тут ==== */
+const WORK = {
+  reels: [
+    {file:"reel0.mp4", tag:"Reel"},
+    {file:"reel1.mp4", tag:"Ad creative"},
+    {file:"reel2.mp4", tag:"Reel"},
+  ],
+  youtube: [ {file:"yt1.mp4", tag:"YouTube", wide:true} ],
+  vsl:     [ {file:"vsl1.mp4", tag:"VSL", wide:true} ],
+  intro:   [ {file:"intro1.mp4", tag:"Intro", wide:true} ],
+};
+/* 3 рілси в телефонах на головному екрані: кидай файли в videos/ */
+const HERO = ["hero2.mp4","hero3.mp4","hero1.mp4"];
+const dock=document.getElementById('dock');
+dock.innerHTML=HERO.map(f=>`<div class="phone"><video src="videos/${f}" autoplay muted loop playsinline preload="auto"></video><span class="snd">SOUND ON</span></div>`).join('');
+const ph=[...dock.children];let selI=null;
+ph.forEach(p=>{const v=p.querySelector('video');
+  v.addEventListener('error',()=>{p.classList.add('empty');p.innerHTML='REEL';});
+  p.addEventListener('mouseenter',()=>v.play&&v.play().catch(()=>{}));
+  
+  p.addEventListener('click',e=>{e.stopPropagation();
+    if(selI!=null)return; /* вже щось відкрито: спочатку клік по пустому місцю */
+    document.querySelectorAll('.mix video').forEach(x=>{x.muted=true;x.pause();});
+    ph.forEach(o=>{const ov=o.querySelector('video');if(ov&&o!==p)ov.muted=true;});
+    selI=ph.indexOf(p);p.classList.add('sel');dock.classList.add('locked');
+    if(v.play){v.muted=false;v.currentTime=0;v.play().catch(()=>{});}go();});
+});
+/* ефект як док у маку: ближче до курсора = більше */
+const SM=()=>innerWidth<700?.55:1; const BASEW=[210,240,210], GROW=70, SELG=100, R=320;
+/* плавно, як док у маку: кожен кадр підтягуємо розмір до цілі */
+const cur=ph.map((_,i)=>BASEW[i]), tgt=cur.slice(); let mx=null, running=false;
+function targets(){ph.forEach((p,i)=>{let k=0;if(selI!=null){tgt[i]=(BASEW[i]+(i===selI?SELG:0))*SM();return;}if(mx!=null){const r=p.getBoundingClientRect();const d=Math.abs(mx-(r.left+r.width/2));k=Math.max(0,1-d/R);k=k*k*(3-2*k);}tgt[i]=(BASEW[i]+GROW*k)*SM();});}
+function tick(){targets();let moving=false;ph.forEach((p,i)=>{const diff=tgt[i]-cur[i];if(Math.abs(diff)>.1){cur[i]+=diff*.12;moving=true;}else cur[i]=tgt[i];p.style.setProperty('--w',cur[i]+'px');});
+  if(moving||mx!=null)requestAnimationFrame(tick);else running=false;}
+function go(){if(!running){running=true;requestAnimationFrame(tick);}}
+dock.addEventListener('mousemove',e=>{mx=e.clientX;go();});
+dock.addEventListener('mouseleave',()=>{mx=null;go();});
+addEventListener('resize',go);go();
+/* клік по пустому місці: закрити відкритий рілс */
+document.addEventListener('click',e=>{if(selI==null||e.target.closest('.phone'))return;const p=ph[selI];const v=p.querySelector('video');if(v)v.muted=true;p.classList.remove('sel');dock.classList.remove('locked');selI=null;go();});
+
+
+/* звук тільки в одного відео: інші глушимо */
+function stopOthers(keep){document.querySelectorAll('.mix .vid.sel').forEach(x=>{if(!x.contains(keep))x.classList.remove('sel');});document.querySelectorAll('.mix video').forEach(v=>{if(v!==keep){v.muted=true;v.pause();}});document.querySelectorAll('.phone video').forEach(v=>{if(v!==keep)v.muted=true;});}
+document.querySelectorAll('.mix[data-k]').forEach(g=>{
+g.innerHTML=WORK[g.dataset.k].map(v=>`<div class="vid${v.wide?' w':''}"><video src="videos/${v.file}#t=0.1" muted playsinline loop preload="metadata"></video><span class="tag">${v.tag}</span></div>`).join('');
+g.querySelectorAll('.vid').forEach(d=>{
+  const vd=d.querySelector('video');
+  vd.addEventListener('error',()=>{d.classList.add('empty');d.innerHTML='video coming soon';});
+  d.addEventListener('mouseenter',()=>{stopOthers(vd);vd.play().catch(()=>{});});
+  d.addEventListener('mouseleave',()=>{vd.muted=true;vd.pause();d.classList.remove('sel');});
+  d.addEventListener('click',()=>{stopOthers(vd);vd.muted=!vd.muted;if(!vd.muted)vd.currentTime=0;d.classList.toggle('sel',!vd.muted);vd.play().catch(()=>{});});
+});});
+/* док-анімація для Work: позиції ті самі, просто плавно збільшуються ближчі до курсора */
+document.querySelectorAll('.mix').forEach(g=>{if(g.children.length>1)g.classList.add('multi');let mx=null,run=false;const cur=new Map();
+  /* кілька відео в ряд: ширини перерозподіляються (без накладання). одне широке: зум всередині рамки */
+  function tick(){const items=[...g.querySelectorAll('.vid')];let moving=false;const single=items.length===1;
+    items.forEach(el=>{const r=el.getBoundingClientRect();let k=0;
+      if(mx!=null){const R=single?r.width:r.width*1.4;const d=Math.abs(mx-(r.left+r.width/2));k=Math.max(0,1-d/R);k=k*k*(3-2*k);if(single)k=1;}
+      const t=single?1+.04*k:1+.25*k;const c=cur.has(el)?cur.get(el):1;const n=Math.abs(t-c)>.0005?c+(t-c)*.08:t;if(n!==t)moving=true;
+      cur.set(el,n);
+      if(single){const v=el.querySelector('video');if(v)v.style.setProperty('--z',n);}else el.style.setProperty('--g',n);});
+    if(moving||mx!=null)requestAnimationFrame(tick);else run=false;}
+  function go(){if(!run){run=true;requestAnimationFrame(tick);}}
+  g.addEventListener('mousemove',e=>{mx=e.clientX;go();});
+  g.addEventListener('mouseleave',()=>{mx=null;go();});
+});
+/* меню: ховається вниз, виїжджає вгору */
+(function(){const n=document.querySelector('nav');let last=scrollY;
+  addEventListener('scroll',()=>{const y=scrollY;if(Math.abs(y-last)<6)return;
+    n.classList.toggle('hide',y>last&&y>120);last=y;},{passive:true});})();
+/* лічильник цифр у результатах */
+const cio=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target,to=+el.dataset.to,dec=+el.dataset.dec,t0=performance.now(),D=1600;
+  (function f(t){const k=Math.min(1,(t-t0)/D),v=to*(1-Math.pow(1-k,3));el.textContent='$'+v.toFixed(dec)+'K';if(k<1)requestAnimationFrame(f);})(t0);}),{threshold:.5});
+document.querySelectorAll('[data-to]').forEach(el=>cio.observe(el));
+/* плавна поява при прогортуванні */
+/* і вниз, і вгору: зникає коли виходить з екрану, знову з'являється коли повертаєшся */
+const io=new IntersectionObserver(es=>es.forEach(e=>{const el=e.target;if(e.isIntersecting){el.classList.add('in');}else{el.classList.remove('in');el.classList.toggle('up',e.boundingClientRect.top<0);}}),{threshold:.15});
+/* авто-анімація для всіх блоків нижче */
+const auto=['section .head','.wsub','.svc>div','.how>img','.step','.why details','.cta .mono','.cta h2','.cta p','.cta .btn','.note'];
+document.querySelectorAll(auto.join(',')).forEach(el=>{if(el.classList.contains('reveal'))return;el.classList.add('reveal');
+  const sib=[...el.parentNode.children].filter(x=>x.matches(auto.join(',')));const i=sib.indexOf(el);if(i>0)el.style.transitionDelay=Math.min(i,5)*.1+'s';});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
