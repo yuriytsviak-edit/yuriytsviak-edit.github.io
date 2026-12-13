@@ -112,7 +112,8 @@ body.lbo nav{opacity:0;pointer-events:none}
 .vid{position:relative;border-radius:18px;overflow:hidden;background:var(--card);border:1px solid var(--line);cursor:pointer}
 .reels .vid{aspect-ratio:9/16}.wide .vid{aspect-ratio:16/9}
 .vid video{width:100%;height:100%;object-fit:cover;display:block}
-.vid .tag{position:absolute;left:12px;bottom:12px;font-family:Unbounded,sans-serif;font-size:11px;letter-spacing:.1em;text-transform:uppercase;background:rgba(0,0,0,.6);padding:6px 10px;border-radius:8px}
+.vid .tag{position:absolute;left:10px;top:10px;font-family:Unbounded,sans-serif;font-weight:300;font-size:9px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;color:rgba(255,255,255,.9);background:rgba(10,14,26,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.12);padding:5px 9px;border-radius:999px}
+@media(max-width:700px){.vid .tag{left:7px;top:7px;font-size:7px;padding:4px 7px}}
 .vid.empty{display:flex;align-items:center;justify-content:center;color:var(--mut);font-family:Unbounded,sans-serif;font-size:12px;border-style:dashed}
 @media(max-width:860px){.reels{grid-template-columns:1fr 1fr}.wide{grid-template-columns:1fr}.mix{gap:8px}}
 
