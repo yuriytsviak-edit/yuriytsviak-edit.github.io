@@ -66,6 +66,9 @@ nav .links{font-size:13px}
   nav .links{display:none}
 }
 /* відео на весь екран по тапу (як у vdostal) */
+.phone video::-webkit-media-controls,.mix video::-webkit-media-controls,.phone video::-webkit-media-controls-start-playback-button,.mix video::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none;opacity:0}
+.phone video,.mix video{object-fit:cover}
+body.lbo nav{opacity:0;pointer-events:none}
 .lb{position:fixed;inset:0;z-index:200;background:rgba(3,5,10,.86);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s}
 .lb.on{opacity:1;pointer-events:auto}
 .lb video{max-width:94vw;max-height:84vh;border-radius:20px;background:#000;transform:scale(.92);transition:transform .35s cubic-bezier(.2,.7,.2,1);box-shadow:0 30px 90px rgba(0,0,0,.7)}
@@ -287,7 +290,7 @@ const WORK = {
 /* 3 рілси в телефонах на головному екрані: кидай файли в videos/ */
 const HERO = ["hero2.mp4","hero3.mp4","hero1.mp4"];
 const dock=document.getElementById('dock');
-dock.innerHTML=HERO.map(f=>`<div class="phone"><video src="videos/${f}" autoplay muted loop playsinline preload="auto"></video><span class="snd">SOUND ON</span></div>`).join('');
+dock.innerHTML=HERO.map(f=>`<div class="phone"><video src="videos/${f}" poster="img/p/${f.replace('.mp4','.jpg')}" autoplay muted loop playsinline preload="auto"></video><span class="snd">SOUND ON</span></div>`).join('');
 const ph=[...dock.children];let selI=null;
 ph.forEach(p=>{const v=p.querySelector('video');
   v.addEventListener('error',()=>{p.classList.add('empty');p.innerHTML='REEL';});
@@ -318,7 +321,7 @@ document.addEventListener('click',e=>{if(selI==null||e.target.closest('.phone'))
 /* звук тільки в одного відео: інші глушимо */
 function stopOthers(keep){document.querySelectorAll('.mix .vid.sel').forEach(x=>{if(!x.contains(keep))x.classList.remove('sel');});document.querySelectorAll('.mix video').forEach(v=>{if(v!==keep){v.muted=true;v.pause();}});document.querySelectorAll('.phone video').forEach(v=>{if(v!==keep)v.muted=true;});}
 document.querySelectorAll('.mix[data-k]').forEach(g=>{
-g.innerHTML=WORK[g.dataset.k].map(v=>`<div class="vid${v.wide?' w':''}"><video src="videos/${v.file}#t=0.1" muted playsinline loop preload="metadata"></video><span class="tag">${v.tag}</span></div>`).join('');
+g.innerHTML=WORK[g.dataset.k].map(v=>`<div class="vid${v.wide?' w':''}"><video src="videos/${v.file}#t=0.1" poster="img/p/${v.file.replace('.mp4','.jpg')}" muted playsinline loop preload="metadata"></video><span class="tag">${v.tag}</span></div>`).join('');
 g.querySelectorAll('.vid').forEach(d=>{
   const vd=d.querySelector('video');
   vd.addEventListener('error',()=>{d.classList.add('empty');d.innerHTML='video coming soon';});
@@ -363,12 +366,12 @@ if(TOUCH){
   document.getElementById('whint').textContent='Tap any video to watch.';
   const lb=document.createElement('div');lb.className='lb';lb.innerHTML='<video playsinline controls></video><button class="x" aria-label="Close">✕</button>';document.body.appendChild(lb);
   const lv=lb.querySelector('video');
-  const close=()=>{lb.classList.remove('on');lv.pause();setTimeout(()=>{if(!lb.classList.contains('on'))lv.removeAttribute('src');},300);};
+  const close=()=>{lb.classList.remove('on');document.body.classList.remove('lbo');lv.pause();setTimeout(()=>{if(!lb.classList.contains('on'))lv.removeAttribute('src');},300);};
   lb.addEventListener('click',e=>{if(e.target!==lv)close();});
   document.addEventListener('click',e=>{const t=e.target.closest('.phone,.mix .vid');if(!t)return;const v=t.querySelector('video');if(!v)return;
     e.stopPropagation();e.preventDefault();
     document.querySelectorAll('video').forEach(x=>{if(x!==lv)x.muted=true;});
-    lv.src=v.currentSrc||v.src;lv.currentTime=0;lb.classList.add('on');lv.muted=false;lv.play().catch(()=>{});},true);
+    lv.src=v.currentSrc||v.src;lv.currentTime=0;lb.classList.add('on');document.body.classList.add('lbo');lv.muted=false;lv.play().catch(()=>{});},true);
   addEventListener('keydown',e=>{if(e.key==='Escape')close();});
 }
 </script>
